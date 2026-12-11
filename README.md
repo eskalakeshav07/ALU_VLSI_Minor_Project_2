@@ -1,6 +1,6 @@
 # VLSI Minor Project 02: Arithmetic Logic Unit (ALU) with Testbench
 
-> ### ⭐⭐⭐ START HERE — For Evaluator: How to Check the Live Demo in 30 Seconds ⭐⭐⭐
+> ### ⭐⭐⭐ START HERE — How to Check the Live Demo in 30 Seconds ⭐⭐⭐
 >
 > **No software needed. No Verilog simulator needed. Just Chrome / Edge / Firefox.**
 >
