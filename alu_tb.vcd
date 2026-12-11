@@ -1,0 +1,136 @@
+$date
+	Fri Dec 11 17:12:23 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module alu_tb $end
+$var wire 1 ! zero $end
+$var wire 8 " result [7:0] $end
+$var wire 1 # overflow $end
+$var wire 1 $ carry $end
+$var reg 8 % a [7:0] $end
+$var reg 8 & b [7:0] $end
+$var reg 3 ' opcode [2:0] $end
+$scope module uut $end
+$var wire 8 ( a [7:0] $end
+$var wire 8 ) b [7:0] $end
+$var wire 3 * opcode [2:0] $end
+$var reg 1 $ carry $end
+$var reg 1 # overflow $end
+$var reg 8 + result [7:0] $end
+$var reg 9 , temp [8:0] $end
+$var reg 1 ! zero $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+$end
+#0
+$dumpvars
+b0 ,
+b0 +
+b0 *
+b0 )
+b0 (
+b0 '
+b0 &
+b0 %
+0$
+0#
+b0 "
+1!
+$end
+#20000
+0!
+b1000 "
+b1000 +
+b1000 ,
+b11 &
+b11 )
+b101 %
+b101 (
+#40000
+1#
+b10000000 ,
+b10000000 "
+b10000000 +
+b1 &
+b1 )
+b1111111 %
+b1111111 (
+#60000
+1!
+1$
+b100000000 ,
+0#
+b0 "
+b0 +
+b11111111 %
+b11111111 (
+#80000
+0!
+b111 "
+b111 +
+b111 ,
+0$
+b1 '
+b1 *
+b11 &
+b11 )
+b1010 %
+b1010 (
+#100000
+b0 ,
+b10100000 "
+b10100000 +
+b10 '
+b10 *
+b10101010 &
+b10101010 )
+b11110000 %
+b11110000 (
+#120000
+b11111111 "
+b11111111 +
+b11 '
+b11 *
+b1111 &
+b1111 )
+#140000
+b11110000 "
+b11110000 +
+b100 '
+b100 *
+b11111111 %
+b11111111 (
+#160000
+b1100 "
+b1100 +
+b101 '
+b101 *
+b10 &
+b10 )
+b11 %
+b11 (
+#180000
+b111100 "
+b111100 +
+b110 '
+b110 *
+b11110000 %
+b11110000 (
+#200000
+b11000011 "
+b11000011 +
+b111 '
+b111 *
+b0 &
+b0 )
+b111100 %
+b111100 (
+#220000

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALU Live Demo — Minor Project 2</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+  .wrap{max-width:900px;margin:24px auto;padding:0 16px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:#5d6d7e;margin-bottom:18px}
+  .card{background:#fff;border:1px solid #d5dbdb;border-radius:10px;padding:18px;margin-bottom:16px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:6px}
+  label{font-size:13px;font-weight:600;color:#34495e}
+  input,select{font-size:16px;padding:10px 12px;border:1px solid #aeb6bf;border-radius:8px;width:170px;text-transform:uppercase}
+  input:focus,select:focus{outline:2px solid #2e86c1;border-color:#2e86c1}
+  button{font-size:15px;font-weight:600;padding:11px 18px;border:0;border-radius:8px;cursor:pointer;background:#2e86c1;color:#fff}
+  button.secondary{background:#5d6d7e}
+  button.success{background:#1e8449}
+  button:hover{filter:brightness(1.08)}
+  .outs{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .out{flex:1;min-width:130px;background:#eef6fb;border:1px solid #aed6f1;border-radius:8px;padding:12px;text-align:center}
+  .out .k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#5d6d7e;font-weight:700}
+  .out .v{font-size:24px;font-weight:700;font-family:Consolas,monospace;margin-top:6px}
+  .true{color:#c0392b}.false{color:#1e8449}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid #d5dbdb;padding:7px 9px;text-align:left}
+  th{background:#2e86c1;color:#fff}
+  .pass{color:#1e8449;font-weight:700}.fail{color:#c0392b;font-weight:700}
+  .hint{font-size:13px;color:#5d6d7e;margin-top:10px}
+  code{font-family:Consolas,monospace;background:#eaeded;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>8-Bit ALU — Live Demo</h1>
+  <div class="sub">Minor Project 2 · Type hex values (00–FF). The result updates as you type, or press Compute.</div>
+
+  <div class="card">
+    <div class="row">
+      <div class="field">
+        <label for="inA">Operand A (hex) — e.g. FF, 05, 80</label>
+        <input id="inA" type="text" value="FF" maxlength="2" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="inB">Operand B (hex) — e.g. 01, 03, 0F</label>
+        <input id="inB" type="text" value="01" maxlength="2" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="op">Operation (opcode)</label>
+        <select id="op">
+          <option value="0">000 — ADD (A + B)</option>
+          <option value="1">001 — SUB (A − B)</option>
+          <option value="2">010 — AND (A &amp; B)</option>
+          <option value="3">011 — OR (A | B)</option>
+          <option value="4">100 — XOR (A ^ B)</option>
+          <option value="5">101 — SHL (A &lt;&lt; B[2:0])</option>
+          <option value="6">110 — SHR (A &gt;&gt; B[2:0])</option>
+          <option value="7">111 — NOT (~A)</option>
+        </select>
+      </div>
+      <button type="button" id="btnCompute">Compute</button>
+      <button type="button" class="secondary" id="btnRandom">Random</button>
+      <button type="button" class="success" id="btnAll">Run EDA Tests</button>
+    </div>
+    <div class="hint">Try: A = <code>FF</code>, B = <code>01</code>, ADD → result <code>00</code>, Carry = 1, Zero = 1.</div>
+  </div>
+
+  <div class="card">
+    <div class="outs">
+      <div class="out"><div class="k">Result (hex)</div><div class="v" id="outHex">--</div></div>
+      <div class="out"><div class="k">Result (binary)</div><div class="v" id="outBin">--------</div></div>
+      <div class="out"><div class="k">Zero flag</div><div class="v" id="outZero">0</div></div>
+      <div class="out"><div class="k">Carry flag</div><div class="v" id="outCarry">0</div></div>
+      <div class="out"><div class="k">Overflow</div><div class="v" id="outOvf">0</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="testsCard" style="display:none">
+    <h3 style="margin-top:0">EDA Testbench Tests (same 11 cases)</h3>
+    <table>
+      <thead><tr><th>#</th><th>Test</th><th>A</th><th>B</th><th>Op</th><th>Result</th><th>Z</th><th>C</th><th>V</th><th>Status</th></tr></thead>
+      <tbody id="testBody"></tbody>
+    </table>
+    <p id="testSummary" style="font-weight:700"></p>
+  </div>
+
+  <div class="hint">JavaScript model matches <code>rtl/alu.v</code> exactly. Waveform proof: <code>wave_alu_clean.png</code> (from Icarus VCD).</div>
+</div>
+
+<script>
+function aluCompute(a, b, op) {
+  var result = 0, carry = 0, overflow = 0;
+  if (op === 0) { // ADD
+    var sum = a + b;
+    result = sum & 0xFF;
+    carry = sum > 0xFF ? 1 : 0;
+    overflow = ((a & 0x80) === (b & 0x80) && (result & 0x80) !== (a & 0x80)) ? 1 : 0;
+  } else if (op === 1) { // SUB
+    var diff = a - b;
+    result = diff & 0xFF;
+    carry = diff < 0 ? 1 : 0;
+    overflow = ((a & 0x80) !== (b & 0x80) && (result & 0x80) !== (a & 0x80)) ? 1 : 0;
+  } else if (op === 2) {
+    result = a & b;
+  } else if (op === 3) {
+    result = a | b;
+  } else if (op === 4) {
+    result = a ^ b;
+  } else if (op === 5) {
+    result = (a << (b & 7)) & 0xFF;
+  } else if (op === 6) {
+    result = (a >> (b & 7)) & 0xFF;
+  } else if (op === 7) {
+    result = (~a) & 0xFF;
+  }
+  return { result: result, zero: result === 0 ? 1 : 0, carry: carry, overflow: overflow };
+}
+
+function hexVal(el) {
+  var v = parseInt((el.value || "0").replace(/[^0-9a-fA-F]/g, "") || "0", 16);
+  if (isNaN(v)) v = 0;
+  return v & 0xFF;
+}
+function fmt(n) { return n.toString(16).toUpperCase().padStart(2, "0"); }
+
+function setFlag(id, val) {
+  var el = document.getElementById(id);
+  el.textContent = String(val);
+  el.className = "v " + (val ? "true" : "false");
+}
+
+function compute() {
+  var a = hexVal(document.getElementById("inA"));
+  var b = hexVal(document.getElementById("inB"));
+  var op = parseInt(document.getElementById("op").value, 10);
+  var r = aluCompute(a, b, op);
+  document.getElementById("outHex").textContent = fmt(r.result);
+  document.getElementById("outBin").textContent = r.result.toString(2).padStart(8, "0");
+  setFlag("outZero", r.zero);
+  setFlag("outCarry", r.carry);
+  setFlag("outOvf", r.overflow);
+}
+
+var edaTests = [
+  ["Start 00+00", 0x00, 0x00, 0, 0x00, 1, 0, 0],
+  ["ADD 05+03",   0x05, 0x03, 0, 0x08, 0, 0, 0],
+  ["ADD 7F+01",   0x7F, 0x01, 0, 0x80, 0, 0, 1],
+  ["ADD FF+01",   0xFF, 0x01, 0, 0x00, 1, 1, 0],
+  ["SUB 0A-03",   0x0A, 0x03, 1, 0x07, 0, 0, 0],
+  ["AND F0&AA",   0xF0, 0xAA, 2, 0xA0, 0, 0, 0],
+  ["OR F0|0F",    0xF0, 0x0F, 3, 0xFF, 0, 0, 0],
+  ["XOR FF^0F",   0xFF, 0x0F, 4, 0xF0, 0, 0, 0],
+  ["SHL 03<<2",   0x03, 0x02, 5, 0x0C, 0, 0, 0],
+  ["SHR F0>>2",   0xF0, 0x02, 6, 0x3C, 0, 0, 0],
+  ["NOT ~3C",     0x3C, 0x00, 7, 0xC3, 0, 0, 0]
+];
+var opNames = ["ADD","SUB","AND","OR","XOR","SHL","SHR","NOT"];
+
+function runAll() {
+  var body = document.getElementById("testBody");
+  body.innerHTML = "";
+  var passed = 0;
+  edaTests.forEach(function (t, i) {
+    var r = aluCompute(t[1], t[2], t[3]);
+    var ok = (r.result === t[4] && r.zero === t[5] && r.carry === t[6] && r.overflow === t[7]);
+    if (ok) passed++;
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + (i + 1) + "</td><td>" + t[0] + "</td><td>" + fmt(t[1]) + "</td><td>" + fmt(t[2]) +
+      "</td><td>" + opNames[t[3]] + "</td><td>" + fmt(r.result) + "</td><td>" + r.zero + "</td><td>" + r.carry +
+      "</td><td>" + r.overflow + '</td><td class="' + (ok ? "pass" : "fail") + '">' + (ok ? "PASS" : "FAIL") + "</td>";
+    body.appendChild(tr);
+  });
+  document.getElementById("testSummary").textContent = "Total: " + passed + "/" + edaTests.length + " passed";
+  document.getElementById("testsCard").style.display = "block";
+}
+
+document.getElementById("btnCompute").addEventListener("click", compute);
+document.getElementById("btnAll").addEventListener("click", runAll);
+document.getElementById("btnRandom").addEventListener("click", function () {
+  var a = Math.floor(Math.random() * 256), b = Math.floor(Math.random() * 256);
+  document.getElementById("inA").value = fmt(a);
+  document.getElementById("inB").value = fmt(b);
+  document.getElementById("op").selectedIndex = Math.floor(Math.random() * 8);
+  compute();
+});
+["inA", "inB", "op"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", compute);
+  document.getElementById(id).addEventListener("change", compute);
+});
+compute();
+</script>
+</body>
+</html>
