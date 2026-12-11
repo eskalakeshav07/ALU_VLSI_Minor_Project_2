@@ -2,23 +2,27 @@
 
 > ### ⭐⭐⭐ START HERE — For Evaluator: How to Check the Live Demo in 30 Seconds ⭐⭐⭐
 >
-> **No software needed. No Verilog simulator needed. Just a web browser.**
+> **No software needed. No Verilog simulator needed. Just Chrome / Edge / Firefox.**
 >
-> 1. **Open this folder on GitHub:** `sim/`
-> 2. **Click `simulation.html`** → click **Download** (or double-click the file after downloading).
-> 3. **The file opens directly in Chrome / Edge / Firefox.** You will see input boxes for Operand A and Operand B, an operation dropdown, and Zero / Carry / Overflow flags.
-> 4. **Type these examples and check the result:**
->    - A = `FF`, B = `01`, Operation = **ADD** → Result = `00`, **Carry = 1, Zero = 1**
->    - A = `7F`, B = `01`, Operation = **ADD** → Result = `80`, **Overflow = 1**
->    - A = `F0`, B = `0F`, Operation = **OR** → Result = `FF`
->    - A = `3C`, B = `00`, Operation = **NOT** → Result = `C3`
-> 5. **Click the green `Run EDA Tests` button** — all 11 test cases should show **PASS**.
+> **Step 1 — Download the raw file:**
+> 1. Open the `sim/` folder on this GitHub page.
+> 2. Click **`simulation.html`**.
+> 3. Click the **Download / Raw** button (top-right of the file view, ⬇ icon) to save it to your PC.
 >
-> That's it — the live demo runs 100% offline inside the single HTML file. The Verilog code itself is in `rtl/alu.v` and the testbench is in `tb/alu_tb.v` if you want to re-run it in EDA Playground.
+> **Step 2 — Open it:**
+> 4. Double-click the downloaded `simulation.html` — it opens directly in your browser (Chrome / Edge / Firefox).
+> 5. You will see input boxes for Operand A and B, an operation dropdown, and Zero / Carry / Overflow flags.
+>
+> **Step 3 — Type these examples and check:**
+> - A = `FF`, B = `01`, Operation = **ADD** → Result = `00`, **Carry = 1, Zero = 1**
+> - A = `7F`, B = `01`, Operation = **ADD** → Result = `80`, **Overflow = 1**
+> - A = `F0`, B = `0F`, Operation = **OR** → Result = `FF`
+> - A = `3C`, B = `00`, Operation = **NOT** → Result = `C3`
+>
+> **Step 4 — Click the green `Run EDA Tests` button** — all 11 cases should show **PASS**.
+>
+> That's it — the live demo runs 100% offline. Verilog code is in `rtl/alu.v` and testbench in `tb/alu_tb.v` if you want to re-run it in EDA Playground.
 
-**Student Name:** [Your Name]  
-**Roll Number:** [Your Roll Number]  
-**College/Institution:** [Your College Name]  
 **Academic Session:** 2025–2026  
 **Subject:** VLSI Design  
 **Brief Provided By:** UNLOX Company (Minor Project 02, VLSI — July)
